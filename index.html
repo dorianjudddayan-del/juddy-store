@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Juddy Store – Cadeau Surprise</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0f0f0f;
+  color: #fff;
+  text-align: center;
+}
+
+header {
+  padding: 20px;
+}
+
+.logo {
+  max-width: 220px;
+}
+
+h1 {
+  margin-top: 10px;
+  color: gold;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  max-width: 600px;
+  margin: 30px auto;
+}
+
+.box {
+  height: 140px;
+  border-radius: 18px;
+  cursor: pointer;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  font-size: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.box::after {
+  content: "🎁";
+  position: absolute;
+  font-size: 42px;
+}
+
+.box.opened::after {
+  content: "";
+}
+
+.box.opened {
+  filter: none;
+}
+  
+}
+
+#message {
+  font-size: 18px;
+  margin-top: 20px;
+}
+
+footer {
+  margin-top: 40px;
+  font-size: 14px;
+  color: #aaa;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <img src="logo.png" class="logo">
+  <h1>Juddy Store</h1>
+  <p>Essais restants : <span id="tries">2</span></p>
+</header>
+
+<div class="grid" id="grid"></div>
+<div id="message"></div>
+
+<footer>
+  © Juddy Store – Jeu équitable
+</footer>
+
+<script>
+let tries = 2;
+const totalBoxes = 6;
+
+const images = [
+  "cologne.png",
+  "porte-cle.png"
+];
+
+// choisir 2 boîtes gagnantes
+const winningIndexes = shuffle([...Array(totalBoxes).keys()]).slice(0,2);
+
+const grid = document.getElementById("grid");
+const message = document.getElementById("message");
+const triesText = document.getElementById("tries");
+
+for (let i = 0; i < totalBoxes; i++) {
+  const box = document.createElement("div");
+  box.className = "box";
+
+  const img = images[Math.floor(Math.random() * images.length)];
+  box.style.backgroundImage = `url(${img})`;
+
+  box.onclick = () => openBox(box, i);
+  grid.appendChild(box);
+}
+
+function openBox(box, index) {
+  if (tries === 0 || box.classList.contains("opened")) return;
+
+  box.classList.add("opened");
+  tries--;
+  triesText.textContent = tries;
+
+  if (winningIndexes.includes(index)) {
+    message.textContent = "🎉 Bravo ! Tu as gagné un cadeau Juddy Store !";
+  } else {
+    message.textContent = tries > 0
+      ? "❌ Pas gagné, essaie encore !"
+      : "❌ Essais terminés. Merci d’avoir joué 🙂";
+  }
+}
+
+function shuffle(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+</script>
+
+</body>
+</html>
